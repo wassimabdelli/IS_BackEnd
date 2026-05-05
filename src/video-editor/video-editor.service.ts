@@ -1,7 +1,7 @@
 import { Injectable, HttpException, HttpStatus } from '@nestjs/common';
 import { InjectModel } from '@nestjs/mongoose';
 import { Model } from 'mongoose';
-import * as ffmpeg from 'fluent-ffmpeg';
+import ffmpeg from 'fluent-ffmpeg';
 import * as path from 'path';
 import * as fs from 'fs';
 import { EditedVideo } from './schemas/edited-video.schema';
@@ -221,16 +221,15 @@ export class VideoEditorService {
       }
 
       // 3. Ajout de texte avec timing
+      const allVideoFilters: string[] = [];
       if (dto.textOverlays && dto.textOverlays.length > 0) {
         const textFilters = dto.textOverlays.map((overlay) => {
           const color = `#${overlay.color.toString(16).padStart(6, '0')}`;
-          const fontWeight = overlay.bold ? 'Bold' : 'Normal';
-          const fontStyle = overlay.italic ? 'Italic' : 'Normal';
           
           return `drawtext=text='${overlay.text}':x=${overlay.x}*w:y=${overlay.y}*h:fontsize=${overlay.fontSize}:fontcolor=${color}:enable='between(t,${overlay.startTime},${overlay.endTime})'`;
         });
 
-        command = command.videoFilters(textFilters);
+        allVideoFilters.push(...textFilters);
       }
 
       // 4. Ajout de sous-titres
@@ -242,8 +241,11 @@ export class VideoEditorService {
           return `drawtext=text='${subtitle.text}':x=(w-text_w)/2:y=h-${fontSize * 2}:fontsize=${fontSize}:fontcolor=${color}:enable='between(t,${subtitle.startTime},${subtitle.endTime})'`;
         });
 
-        const existingFilters = command._videoFilters || [];
-        command = command.videoFilters([...existingFilters, ...subtitleFilters]);
+        allVideoFilters.push(...subtitleFilters);
+      }
+
+      if (allVideoFilters.length > 0) {
+        command = command.videoFilters(allVideoFilters);
       }
 
       // 5. Configuration de sortie

@@ -79,48 +79,16 @@ export class InstagramAuthService {
       );
     }
 
-    const ffmpegPath = this.resolveFfmpegPath();
-    if (ffmpegPath) {
+    const ffmpegInstaller = require('@ffmpeg-installer/ffmpeg');
+    const ffmpegPath = ffmpegInstaller.path;
+    if (ffmpegPath && existsSync(ffmpegPath)) {
       ffmpeg.setFfmpegPath(ffmpegPath);
       this.logger.log(`Using ffmpeg binary at: ${ffmpegPath}`);
     } else {
       this.logger.warn(
-        'ffmpeg binary not found from FFMPEG_PATH/PATH/common locations. Reel conversion will fail until ffmpeg is available.',
+        'ffmpeg binary not found from @ffmpeg-installer/ffmpeg. Reel conversion will fail until ffmpeg is available.',
       );
     }
-  }
-
-  private resolveFfmpegPath(): string | undefined {
-    try {
-      const ffmpegStatic = require('ffmpeg-static') as string | null;
-      if (ffmpegStatic && existsSync(ffmpegStatic)) {
-        return ffmpegStatic;
-      }
-    } catch {
-      // optional dependency: fallback to env/path candidates below
-    }
-
-    const explicitPath = this.configService.get<string>('FFMPEG_PATH');
-    if (explicitPath && existsSync(explicitPath)) {
-      return explicitPath;
-    }
-
-    const localAppData = process.env.LOCALAPPDATA;
-    const candidatePaths = [
-      process.env.FFMPEG_PATH,
-      localAppData ? join(localAppData, 'Microsoft', 'WinGet', 'Links', 'ffmpeg.exe') : undefined,
-      process.env.ProgramFiles ? join(process.env.ProgramFiles, 'ffmpeg', 'bin', 'ffmpeg.exe') : undefined,
-      process.env['ProgramFiles(x86)']
-        ? join(process.env['ProgramFiles(x86)'], 'ffmpeg', 'bin', 'ffmpeg.exe')
-        : undefined,
-      'C:\\ffmpeg\\bin\\ffmpeg.exe',
-      'C:\\Program Files\\ffmpeg\\bin\\ffmpeg.exe',
-      'C:\\ProgramData\\chocolatey\\bin\\ffmpeg.exe',
-    ];
-
-    return candidatePaths.find(
-      (candidate): candidate is string => !!candidate && existsSync(candidate),
-    );
   }
 
   async createOauthStart(
@@ -1284,7 +1252,7 @@ export class InstagramAuthService {
           '-map_metadata -1',
         ])
         .save(outputPath)
-        .on('end', resolve)
+        .on('end', () => resolve())
         .on('error', (err) => {
           const reason = this.extractFfmpegErrorMessage(err);
           reject(new BadRequestException(`Failed to convert image to video with audio: ${reason}`));

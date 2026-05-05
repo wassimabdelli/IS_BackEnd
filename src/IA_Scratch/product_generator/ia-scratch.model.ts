@@ -8,7 +8,7 @@ import {
   Min,
 } from 'class-validator';
 
-export class GenerateProductIdeaDto {
+export class IAScratchGenerateProductIdeaDto {
   @ApiProperty({
     description: 'Besoin utilisateur à transformer en idée produit vendable',
     example:
@@ -57,7 +57,7 @@ export interface ProductSection {
   mvp: string;
 }
 
-export interface GenerateProductResponse {
+export interface GenerateProductIdeaResponseDto {
   besoin: string;
   produit: ProductSection;
   raw_output: string;

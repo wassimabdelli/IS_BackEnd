@@ -2,8 +2,8 @@ import { HttpException, HttpStatus, Injectable } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import axios, { AxiosInstance } from 'axios';
 import {
-  GenerateProductIdeaDto,
-  GenerateProductResponse,
+  IAScratchGenerateProductIdeaDto,
+  GenerateProductIdeaResponseDto,
   HealthResponse,
 } from './ia-scratch.model';
 
@@ -22,11 +22,12 @@ export class IAScratchService {
     });
   }
 
-  async generateIdea(
-    dto: GenerateProductIdeaDto,
-  ): Promise<GenerateProductResponse> {
+  async generateProductIdea(
+    dto: IAScratchGenerateProductIdeaDto,
+    userId: string,
+  ): Promise<GenerateProductIdeaResponseDto> {
     try {
-      const response = await this.client.post<GenerateProductResponse>(
+      const response = await this.client.post<GenerateProductIdeaResponseDto>(
         '/generate',
         {
           besoin: dto.besoin,

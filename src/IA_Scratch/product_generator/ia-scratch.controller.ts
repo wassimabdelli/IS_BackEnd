@@ -16,11 +16,12 @@ import {
 } from '@nestjs/swagger';
 import { IAScratchService } from './ia-scratch.service';
 import {
-  GenerateProductIdeaDto,
-  GenerateProductResponse,
+  IAScratchGenerateProductIdeaDto,
+  GenerateProductIdeaResponseDto,
   HealthResponse,
 } from './ia-scratch.model';
 import { JwtAuthGuard } from '../../auth/guards/jwt-auth.guard';
+import { CurrentUser } from '../../auth/decorators/current-user.decorator';
 
 @ApiTags('IA Scratch')
 @Controller('ia-scratch')
@@ -29,7 +30,7 @@ export class IAScratchController {
 
   @Post('generate')
   @HttpCode(HttpStatus.OK)
- // @UseGuards(JwtAuthGuard)
+  @UseGuards(JwtAuthGuard)
   @ApiBearerAuth()
   @ApiOperation({
     summary: 'Générer une idée de produit via Product Generator API',
@@ -37,7 +38,7 @@ export class IAScratchController {
       'Délègue la génération d’idée produit à l’API FastAPI locale Product Generator API.',
   })
   @ApiBody({
-    type: GenerateProductIdeaDto,
+    type: IAScratchGenerateProductIdeaDto,
   })
   @ApiResponse({
     status: 200,
@@ -45,9 +46,11 @@ export class IAScratchController {
     type: Object,
   })
   generateProduct(
-    @Body() dto: GenerateProductIdeaDto,
-  ): Promise<GenerateProductResponse> {
-    return this.iaScratchService.generateIdea(dto);
+    @Body() dto: IAScratchGenerateProductIdeaDto,
+    @CurrentUser() user: any,
+  ): Promise<GenerateProductIdeaResponseDto> {
+    const userId = user.id || user._id?.toString();
+    return this.iaScratchService.generateProductIdea(dto, userId);
   }
 
   @Get('health')
