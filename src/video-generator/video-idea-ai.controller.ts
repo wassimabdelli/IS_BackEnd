@@ -39,6 +39,7 @@ Does NOT auto-save — call POST /content-blocks to persist.`,
         },
     })
     generate(@Request() req, @Body() dto: GenerateVideoIdeaDto) {
+        console.log('🎬 [VideoIdeaAiController] Received request:', JSON.stringify(dto));
         return this.svc.generate(dto);
     }
 }

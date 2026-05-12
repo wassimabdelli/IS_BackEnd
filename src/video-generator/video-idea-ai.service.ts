@@ -132,11 +132,13 @@ For 'retarget' phase → prefer social_proof or objection, ctaType: hard.`;
             ? `Key benefits: ${dto.keyBenefits.join(', ')}.`
             : '';
         const pain = dto.painPoint ? `Pain point: ${dto.painPoint}.` : '';
+        const desc = dto.productDescription ? `Description: ${dto.productDescription}.` : '';
         const expo = dto.productExposureSummary
             ? `Recent product exposure: ${dto.productExposureSummary}.`
             : '';
 
         return `Product: ${product} ${cat}
+${desc}
 ${benefits}
 ${pain}
 ${expo}

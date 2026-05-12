@@ -36,6 +36,11 @@ export class GenerateVideoIdeaDto {
     @IsString()
     painPoint?: string;
 
+    @ApiPropertyOptional({ description: 'Full product/brand description — used as main context for Agent Full Access' })
+    @IsOptional()
+    @IsString()
+    productDescription?: string;
+
     // ─── Brand context ────────────────────────────────────────────────────────
 
     @ApiPropertyOptional({ description: 'Brand ID — used to enrich context' })
